@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office Vibe Check</title>
+    <style>
+        /* --- 1. THEME & LAYOUT --- */
+        body { 
+            font-family: 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif; 
+            background-color: #f4f7f6; /* Slightly lighter background */
+            color: #2d3436; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container { 
+            width: 100%;
+            max-width: 600px; 
+            background: white; 
+            padding: 40px; 
+            border-radius: 24px; 
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08); 
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: height 0.3s ease;
+        }
+
+        /* --- 2. TYPOGRAPHY --- */
+        h1 { color: #6c5ce7; font-size: 1.8em; margin-bottom: 15px; letter-spacing: -0.5px; }
+        p { line-height: 1.6; color: #636e72; font-size: 1.05em; }
+        
+        /* Progress Bar */
+        .step-indicator { font-size: 0.85em; color: #b2bec3; margin-bottom: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .progress-container { background: #dfe6e9; border-radius: 50px; height: 6px; margin-bottom: 30px; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #6c5ce7, #a29bfe); width: 0%; transition: width 0.5s cubic-bezier(0.25, 1, 0.5, 1); }
+
+        /* --- 3. PAGES & TRANSITIONS --- */
+        .page { display: none; animation: fadeIn 0.6s ease-out; }
+        .page.active { display: block; }
+
+        /* --- 4. IMAGE STYLING (Consistent 3D Render Style) --- */
+        .hero-image-container {
+            width: 100%;
+            height: 250px; /* Slightly shorter for better proportions */
+            overflow: hidden;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(108, 92, 231, 0.1);
+            background: #f1f2f6;
+        }
+        .hero-image { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; }
+        .hero-image-container:hover .hero-image { transform: scale(1.05); }
+        
+        /* --- 5. QUESTION STYLING (LEFT ALIGNED) --- */
+        .question-step { display: none; animation: slideUp 0.5s cubic-bezier(0.2, 1, 0.2, 1); text-align: left; }
+        .question-step.active { display: block; }
+        
+        .question-title { 
+            font-size: 1.4em; 
+            font-weight: 800; 
+            color: #2d3436; 
+            margin-bottom: 20px; 
+            line-height: 1.35;
+        }
+
+        /* --- 6. OPTIONS & MICRO-INTERACTIONS --- */
+        .rating-scale { display: flex; justify-content: space-between; gap: 8px; }
+        
+        .rating-option {
+            flex: 1;
+            background: #fff;
+            border: 2px solid #f1f2f6;
+            border-radius: 16px;
+            padding: 15px 5px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .rating-emoji { font-size: 2.5em; margin-bottom: 10px; filter: grayscale(100%); opacity: 0.5; transition: all 0.3s; }
+        .rating-text { font-size: 0.7em; font-weight: 700; color: #b2bec3; line-height: 1.2; text-align: center; }
+
+        /* Hover & Active States */
+        .rating-option:hover { border-color: #a29bfe; transform: translateY(-5px); background: #fdfdff; }
+        .rating-option:hover .rating-emoji { filter: grayscale(0%); opacity: 1; transform: scale(1.15) rotate(5deg); }
+        
+        .rating-option.selected {
+            border-color: #6c5ce7;
+            background-color: #fdfdff;
+            box-shadow: 0 0 0 4px rgba(108, 92, 231, 0.15);
+            transform: translateY(-5px);
+        }
+        .rating-option.selected .rating-emoji { filter: grayscale(0%); opacity: 1; transform: scale(1.3); }
+        .rating-option.selected .rating-text { color: #6c5ce7; }
+
+        /* --- 7. EMOTION SLIDER --- */
+        .emotion-slider-wrapper { text-align: center; margin-top: 10px; }
+        .emotion-slider-container {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+        }
+        .emotion-option { font-size: 2.2em; cursor: pointer; transition: transform 0.2s; opacity: 0.3; }
+        .emotion-option:hover { transform: scale(1.2); opacity: 0.7; }
+        .emotion-option.selected { transform: scale(1.5); opacity: 1; filter: drop-shadow(0 5px 15px rgba(108, 92, 231, 0.3)); }
+
+        /* --- 8. BUTTONS --- */
+        .btn {
+            background-color: #2d3436;
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-top: 35px;
+            width: 100%;
+            transition: all 0.2s;
+            box-shadow: 0 8px 20px rgba(45, 52, 54, 0.15);
+        }
+        .btn:hover { background-color: #000; transform: translateY(-2px); box-shadow: 0 12px 30px rgba(45, 52, 54, 0.25); }
+        .btn:active { transform: scale(0.98); }
+
+        /* --- 9. RESULTS & LOADING --- */
+        .error { color: #ff7675; font-size: 0.9em; margin-top: 15px; display: none; font-weight: bold; text-align: center; }
+        
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #6c5ce7;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        /* Keyframes */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="landing-page" class="page active">
+            <div class="hero-image-container">
+                <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80" class="hero-image" alt="Abstract Hope">
+            </div>
+            <h1>Last Hope to Fix Our Office Culture</h1>
+            <p>We know things haven't been perfect. Your honest feedback is the first step to fixing it. Let's brew a better workspace together.</p>
+            <button class="btn" id="start-btn">Start Vibe Check</button>
+        </div>
+
+        <div id="survey-page" class="page">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <div class="step-indicator" id="step-count">Step 1 of 7</div>
+                <h1 style="font-size: 1.2em; margin: 0; color: #b2bec3;">✨ Vibe Check</h1>
+            </div>
+            
+            <div class="progress-container"><div class="progress-bar" id="progress-bar"></div></div>
+
+            <form id="vibe-form" onsubmit="return false;">
+                <div id="survey-container"></div>
+                <div class="error" id="error-msg">Please pick an option to continue!</div>
+                <button class="btn" id="next-btn">Next Step</button>
+            </form>
+        </div>
+
+        <div id="sending-page" class="page">
+            <div style="padding: 50px 0;">
+                <div class="loading-spinner" id="spinner"></div>
+                <h2>Sending your feedback...</h2>
+                <p>Securing your data anonymously.</p>
+            </div>
+        </div>
+
+        <div id="thank-you-page" class="page">
+            <div class="hero-image-container" style="height: 200px;">
+                <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80" class="hero-image" alt="Success">
+            </div>
+            <h2 style="color: #6c5ce7; font-size: 2.2em; margin-bottom: 10px;">Feedback Received!</h2>
+            <p style="font-size: 1.1em; color: #636e72;">Thank you for being honest.</p>
+            <p style="font-size: 1.2em; font-weight: bold; color: #2d3436; margin-top: 20px;">We hope this will fix it.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const TEXT_LABELS = ['Awful', 'Bad', 'Okay', 'Good', 'Amazing'];
+        const EMOTION_SLIDER_EMOJIS = ['😫', '😩', '☹️', '🙁', '😐', '🙂', '😊', '😀', '😃', '🤩'];
+
+        // --- UPDATED IMAGE CONFIGURATION (Consistent 3D Render Style) ---
+        const QUESTIONS = [
+            { 
+                id: 'T1', 
+                text: '1. How comfortable are you asking a teammate for help?',
+                // Image: Two abstract forms connecting/supporting
+                imageUrl: 'https://images.unsplash.com/photo-1604871000636-074fa5117945?auto=format&fit=crop&w=800&q=80',
+                emojis: ['😿', '😾', '🐱', '😺', '😻'] 
+            },
+            { 
+                id: 'T2', 
+                text: '2. How well do different teams work together?',
+                // Image: Interlocking geometric shapes representing collaboration
+                imageUrl: 'https://images.unsplash.com/photo-1567160871336-29d7e7a7d952?auto=format&fit=crop&w=800&q=80',
+                emojis: ['🧱', '🚧', '👀', '🤝', '🔗'] 
+            },
+            { 
+                id: 'T3', 
+                text: '3. Is feedback shared constructively in your team?',
+                // Image: Abstract sound waves / communication flow
+                imageUrl: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80',
+                emojis: ['🤐', '🙉', '👂', '💬', '🧠'] 
+            },
+            { 
+                id: 'L1', 
+                text: '4. Is the company vision clear to you?',
+                // Image: A compass / direction in a clean style
+                imageUrl: 'https://images.unsplash.com/photo-1581092580497-e0d23cbdf1dc?auto=format&fit=crop&w=800&q=80',
+                emojis: ['🌫️', '🌀', '🧭', '🔭', '🚀'] 
+            },
+            { 
+                id: 'W1', 
+                text: '5. Is your current workload manageable?',
+                // Image: Perfectly balanced zen stones
+                imageUrl: 'https://images.unsplash.com/photo-1533646702572-a7a7c2c3140c?auto=format&fit=crop&w=800&q=80',
+                emojis: ['🪫', '🔋', '☕', '🧘', '🏖️'] 
+            },
+            { 
+                id: 'E1', 
+                text: '6. Does the office environment help you focus?',
+                // Image: Minimalist, clean workspace setup
+                imageUrl: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=800&q=80',
+                emojis: ['🥀', '🍂', '🪴', '🌳', '🌻'] 
+            },
+            // Final Question: 1-10 Emotion Slider
+            { 
+                id: 'OHI', 
+                text: '7. Overall, how happy are you with the culture?',
+                // Image: Vibrant abstract color spectrum representing emotion
+                imageUrl: 'https://images.unsplash.com/photo-1550747545-c896b5f89ff7?auto=format&fit=crop&w=800&q=80',
+                type: 'emotion-slider' 
+            }
+        ];
+
+        // --- LOGIC ---
+        let currentStep = 0;
+        let answers = {};
+
+        // 1. Start Button
+        document.getElementById('start-btn').addEventListener('click', () => {
+            document.getElementById('landing-page').classList.remove('active');
+            document.getElementById('survey-page').classList.add('active');
+            initSurvey();
+        });
+
+        // 2. Initialize Survey
+        function initSurvey() {
+            const container = document.getElementById('survey-container');
+            container.innerHTML = ''; 
+
+            QUESTIONS.forEach((q, index) => {
+                const stepDiv = document.createElement('div');
+                stepDiv.className = `question-step ${index === 0 ? 'active' : ''}`;
+                stepDiv.dataset.index = index;
+
+                let html = `
+                    <div class="question-title">${q.text}</div>
+                    <div class="hero-image-container">
+                        <img src="${q.imageUrl}" class="hero-image" alt="Context">
+                    </div>
+                `;
+
+                if (q.type === 'emotion-slider') {
+                    // Emotion Slider
+                    html += `<div class="emotion-slider-wrapper">
+                        <div class="emotion-slider-container">`;
+                    EMOTION_SLIDER_EMOJIS.forEach((emoji, i) => {
+                        html += `<div class="emotion-option" onclick="selectEmotion(this, '${q.id}', ${i + 1})">${emoji}</div>`;
+                    });
+                    html += `</div>
+                    <div style="font-weight: bold; color: #6c5ce7; font-size: 1.4em;">Score: <span id="emotion-score-${q.id}">-</span>/10</div>
+                    </div>`;
+
+                } else {
+                    // Standard Emoji Scale
+                    html += `<div class="rating-scale">`;
+                    q.emojis.forEach((emoji, i) => {
+                        html += `
+                            <div class="rating-option" onclick="selectOption(this, '${q.id}', ${i + 1})">
+                                <div class="rating-emoji">${emoji}</div>
+                                <div class="rating-text">${TEXT_LABELS[i]}</div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                stepDiv.innerHTML = html;
+                container.appendChild(stepDiv);
+            });
+            updateProgress();
+        }
+
+        // 3. Handlers
+        function selectOption(el, qId, val) {
+            const group = el.parentElement;
+            group.querySelectorAll('.rating-option').forEach(sib => sib.classList.remove('selected'));
+            el.classList.add('selected');
+            answers[qId] = val;
+            document.getElementById('error-msg').style.display = 'none';
+        }
+
+        function selectEmotion(el, qId, val) {
+            const group = el.parentElement;
+            group.querySelectorAll('.emotion-option').forEach(sib => sib.classList.remove('selected'));
+            el.classList.add('selected');
+            answers[qId] = val;
+            document.getElementById(`emotion-score-${qId}`).innerText = val;
+            document.getElementById('error-msg').style.display = 'none';
+        }
+
+        function updateProgress() {
+            const pct = ((currentStep + 1) / QUESTIONS.length) * 100;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('step-count').innerText = `Step ${currentStep + 1} of ${QUESTIONS.length}`;
+            
+            const btn = document.getElementById('next-btn');
+            btn.innerText = (currentStep === QUESTIONS.length - 1) ? "Finish" : "Next Step";
+        }
+
+        // 4. Navigation & Submission Simulation
+        document.getElementById('next-btn').addEventListener('click', () => {
+            const currentQ = QUESTIONS[currentStep];
+            if (!answers[currentQ.id]) {
+                const err = document.getElementById('error-msg');
+                err.style.display = 'block';
+                return;
+            }
+
+            if (currentStep < QUESTIONS.length - 1) {
+                document.querySelector(`.question-step[data-index="${currentStep}"]`).classList.remove('active');
+                currentStep++;
+                updateProgress();
+                document.querySelector(`.question-step[data-index="${currentStep}"]`).classList.add('active');
+            } else {
+                // FINISH - Simulate Sending
+                document.getElementById('survey-page').classList.remove('active');
+                document.getElementById('sending-page').classList.add('active');
+                document.getElementById('spinner').style.display = 'block';
+
+                // NOTE FOR DEVELOPER: This is where the data is ready.
+                console.log("✅ FINAL DATA READY TO SEND TO CEO REPORT:", answers);
+
+                // Fake delay to feel real
+                setTimeout(() => {
+                    document.getElementById('sending-page').classList.remove('active');
+                    document.getElementById('thank-you-page').classList.add('active');
+                }, 2500);
+            }
+        });
+    </script>
+</body>
+</html>

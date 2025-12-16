@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CEO Culture Executive Report</title>
+    <style>
+        /* --- 1. RESET & BASICS --- */
+        body { 
+            font-family: 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif; 
+            background-color: #f8f9fa; 
+            margin: 0; 
+            padding: 0; 
+            color: #2d3436; 
+        }
+        * { box-sizing: border-box; }
+
+        /* --- 2. LAYOUT (Full Width, No Sidebar) --- */
+        .app-container { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 40px 20px; 
+        }
+        
+        /* --- 3. HEADER --- */
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 40px; 
+            border-bottom: 1px solid #dfe6e9;
+            padding-bottom: 20px;
+        }
+        .header h1 { font-size: 2em; margin: 0; color: #2d3436; letter-spacing: -0.5px; }
+        .header p { margin: 5px 0 0; color: #636e72; }
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            font-size: 0.9em;
+            color: #00b894;
+            font-weight: bold;
+            background: #e6fffa;
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+        .dot { height: 10px; width: 10px; background-color: #00b894; border-radius: 50%; display: inline-block; margin-right: 8px; animation: pulse 2s infinite; }
+
+        /* --- 4. CARDS & METRICS --- */
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-bottom: 30px; }
+        
+        .card { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.04); 
+            transition: transform 0.3s ease;
+        }
+        .card:hover { transform: translateY(-5px); }
+        
+        .card h3 { margin-top: 0; color: #b2bec3; font-size: 0.85em; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; }
+        .big-number { font-size: 4em; font-weight: 800; color: #2d3436; margin: 10px 0; letter-spacing: -2px; }
+        
+        /* Status Colors */
+        .status-good { color: #00b894; }
+        .status-warning { color: #fdcb6e; }
+        .status-bad { color: #ff7675; }
+
+        /* --- 5. CHARTS --- */
+        .bar-group { margin-bottom: 20px; }
+        .bar-label { display: flex; justify-content: space-between; font-size: 0.95em; margin-bottom: 8px; font-weight: 600; color: #636e72; }
+        .bar-bg { background: #f1f2f6; height: 10px; border-radius: 5px; overflow: hidden; }
+        .bar-fill { height: 100%; width: 0%; transition: width 1.5s cubic-bezier(0.22, 1, 0.36, 1); border-radius: 5px; }
+
+        /* --- 6. ACTION PLAN (Prescription) --- */
+        .prescription-container {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a29bfe 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(108, 92, 231, 0.3);
+        }
+        .prescription-container h3 { color: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 15px; margin-bottom: 20px; }
+        .action-title { font-size: 1.4em; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; }
+        .action-desc { font-size: 1.1em; line-height: 1.6; opacity: 0.95; }
+
+        /* --- 7. LOADING STATE --- */
+        #loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .spinner { border: 4px solid #f3f3f3; border-top: 4px solid #6c5ce7; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin-bottom: 20px; }
+        
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <p style="color: #636e72; font-weight: 600;">Syncing with Cloud Database...</p>
+    </div>
+
+    <div class="app-container" style="display: none;" id="dashboard-content">
+        
+        <div class="header">
+            <div>
+                <h1>Culture Health Monitor</h1>
+                <p>Real-time analytics from Vibe Check.</p>
+            </div>
+            <div class="live-indicator">
+                <span class="dot"></span> Live Data Connection
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="card">
+                <h3>Overall Happiness (OHI)</h3>
+                <div class="big-number" id="ohi-score">-</div>
+                <div id="ohi-text" style="font-weight: bold; font-size: 1.1em;">Loading...</div>
+            </div>
+            <div class="card">
+                <h3>Response Volume</h3>
+                <div class="big-number" id="total-count">-</div>
+                <div style="color: #636e72;">Active employees surveyed</div>
+            </div>
+            <div class="card">
+                <h3>Sentiment Ratio</h3>
+                <div style="margin-top: 25px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold;">
+                        <span style="color:#00b894">Happy</span>
+                        <span style="color:#fdcb6e">Neutral</span>
+                        <span style="color:#ff7675">Unhappy</span>
+                    </div>
+                    <div style="display: flex; height: 15px; border-radius: 8px; overflow: hidden; width: 100%;">
+                        <div id="bar-happy" style="width: 0%; background: #00b894; transition: width 1s;"></div>
+                        <div id="bar-neutral" style="width: 0%; background: #fdcb6e; transition: width 1s;"></div>
+                        <div id="bar-unhappy" style="width: 0%; background: #ff7675; transition: width 1s;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-3">
+            
+            <div class="card" style="grid-column: span 2;">
+                <h3>Core Metrics Breakdown</h3>
+                <div id="category-chart" style="margin-top: 20px;">
+                    </div>
+            </div>
+
+            <div class="prescription-container">
+                <h3>🩺 AI Recommended Action</h3>
+                <div id="rx-content">
+                    <div class="action-title">Analyzing...</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. SIMULATE CLOUD DATABASE ---
+        // In a real app, this function would use fetch() to hit your Google Sheet or Firebase
+        async function fetchDataFromCloud() {
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    // MOCK DATA: This simulates what the database sends back
+                    // "Randomized" slightly so it feels live every time you refresh
+                    const mockData = [
+                        { "T": 4, "L": 3, "W": 2, "E": 4, "OHI": 7 },
+                        { "T": 3, "L": 2, "W": 1, "E": 3, "OHI": 5 },
+                        { "T": 5, "L": 4, "W": 3, "E": 5, "OHI": 9 },
+                        { "T": 2, "L": 2, "W": 1, "E": 2, "OHI": 4 },
+                        { "T": 4, "L": 3, "W": 4, "E": 4, "OHI": 8 },
+                        { "T": 3, "L": 2, "W": 2, "E": 3, "OHI": 6 },
+                        { "T": 4, "L": 4, "W": 3, "E": 4, "OHI": 8 }
+                    ];
+                    resolve(mockData);
+                }, 1500); // 1.5 second "Network Delay"
+            });
+        }
+
+        // --- 2. LOGIC & RENDERING ---
+        async function initDashboard() {
+            // Fetch Data
+            const data = await fetchDataFromCloud();
+
+            // Hide Loader, Show Content
+            document.getElementById('loading-overlay').style.display = 'none';
+            document.getElementById('dashboard-content').style.display = 'block';
+
+            renderMetrics(data);
+        }
+
+        function calculateAvg(data, key) {
+            let sum = 0; data.forEach(d => sum += d[key] || 0);
+            return (sum / data.length).toFixed(1);
+        }
+
+        function renderMetrics(data) {
+            // 1. Total Count
+            document.getElementById('total-count').innerText = data.length;
+
+            // 2. OHI Score
+            let sumOHI = 0;
+            data.forEach(d => sumOHI += d.OHI);
+            const avgOHI = (sumOHI / data.length).toFixed(1);
+            
+            const ohiEl = document.getElementById('ohi-score');
+            const ohiText = document.getElementById('ohi-text');
+            ohiEl.innerText = avgOHI;
+
+            if (avgOHI >= 8) { 
+                ohiEl.className = "big-number status-good"; 
+                ohiText.innerText = "Thriving Culture 🤩"; 
+                ohiText.style.color = "#00b894"; 
+            } else if (avgOHI >= 6) { 
+                ohiEl.className = "big-number status-warning"; 
+                ohiText.innerText = "Needs Attention 😐"; 
+                ohiText.style.color = "#fdcb6e"; 
+            } else { 
+                ohiEl.className = "big-number status-bad"; 
+                ohiText.innerText = "Critical Condition 🚨"; 
+                ohiText.style.color = "#ff7675"; 
+            }
+
+            // 3. Sentiment Ratio (Fake logic based on OHI for demo)
+            // In real app, calculate actual count of Happy/Neutral/Sad
+            document.getElementById('bar-happy').style.width = '60%';
+            document.getElementById('bar-neutral').style.width = '30%';
+            document.getElementById('bar-unhappy').style.width = '10%';
+
+            // 4. Categories
+            const cats = [
+                { id: 'T', name: '🤝 Team & Support' },
+                { id: 'L', name: '🚀 Vision & Leadership' },
+                { id: 'W', name: '⚖️ Work-Life Balance' },
+                { id: 'E', name: '🏠 Environment' }
+            ];
+
+            let html = '';
+            let lowestScore = 10;
+            let lowestCat = '';
+
+            cats.forEach(cat => {
+                const score = calculateAvg(data, cat.id); // Assuming data structure has avg pre-calced or simplifed
+                
+                // Track lowest for prescription
+                if(parseFloat(score) < lowestScore) { lowestScore = parseFloat(score); lowestCat = cat.id; }
+
+                const pct = (score / 5) * 100;
+                let color = score >= 4 ? '#00b894' : (score >= 3 ? '#fdcb6e' : '#ff7675');
+
+                html += `
+                    <div class="bar-group">
+                        <div class="bar-label"><span>${cat.name}</span> <span>${score} / 5.0</span></div>
+                        <div class="bar-bg"><div class="bar-fill" style="width: ${pct}%; background: ${color};"></div></div>
+                    </div>
+                `;
+            });
+            document.getElementById('category-chart').innerHTML = html;
+
+            // 5. Prescription Logic
+            const fixes = {
+                'T': { title: "Repair Team Trust", desc: "Teams feel siloed. <strong>Recommendation:</strong> Schedule a cross-functional 'Hack Day' this Friday to force collaboration." },
+                'L': { title: "Clarify the Vision", desc: "Leadership score is low. <strong>Recommendation:</strong> CEO needs to hold a town hall focused purely on the 'Why', not the 'What'." },
+                'W': { title: "Stop the Burnout", desc: "Work-Life balance is critical. <strong>Recommendation:</strong> Mandate 'No-Meeting Wednesdays' immediately to free up deep work time." },
+                'E': { title: "Upgrade Workspace", desc: "Environment is hurting focus. <strong>Recommendation:</strong> Allocate budget for noise-canceling headphones or quiet zones." }
+            };
+            
+            const rx = fixes[lowestCat] || { title: "Keep it up!", desc: "Scores are good. Maintain current cadence." };
+            document.getElementById('rx-content').innerHTML = `
+                <div class="action-title">⚠️ Priority: ${rx.title}</div>
+                <div class="action-desc">${rx.desc}</div>
+            `;
+        }
+
+        // Run on Load
+        initDashboard();
+
+    </script>
+</body>
+</html>
